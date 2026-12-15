@@ -1,0 +1,47 @@
+{
+  "admin": {
+    "id": "ADMIN01",
+    "password": "admin123",
+    "name": "Admin Officer"
+  },
+  "users": [
+    {
+      "fullName": "Kwame Mensah",
+      "indexNumber": "0325080455",
+      "email": "kwame.mensah@student.edu.gh",
+      "password": "password123"
+    },
+    {
+      "fullName": "Ama Boateng",
+      "indexNumber": "0325080112",
+      "email": "ama.boateng@student.edu.gh",
+      "password": "password123"
+    }
+  ],
+  "slots": [
+    { "id": "s1", "date": "2026-12-15", "time": "09:00 AM", "maxCapacity": 5, "isOpen": true },
+    { "id": "s2", "date": "2026-12-15", "time": "09:15 AM", "maxCapacity": 5, "isOpen": true },
+    { "id": "s3", "date": "2026-12-15", "time": "09:30 AM", "maxCapacity": 5, "isOpen": true },
+    { "id": "s4", "date": "2026-12-15", "time": "09:45 AM", "maxCapacity": 5, "isOpen": false }
+  ],
+  "bookings": [
+    {
+      "ref": "SQ-2026-001",
+      "queueNumber": "Q001",
+      "indexNumber": "0325080112",
+      "studentName": "Ama Boateng",
+      "date": "2026-12-15",
+      "time": "09:00 AM",
+      "status": "Completed"
+    },
+    {
+      "ref": "SQ-2026-002",
+      "queueNumber": "Q002",
+      "indexNumber": "0325080455",
+      "studentName": "Kwame Mensah",
+      "date": "2026-12-15",
+      "time": "09:15 AM",
+      "status": "Confirmed"
+    }
+  ]
+}

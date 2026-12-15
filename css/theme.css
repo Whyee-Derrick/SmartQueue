@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg-canvas: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-muted: #F1F5F9;
+  --border: #E2E8F0;
+  --border-dashed: #CBD5E1;
+
+  --accent: #0F3D68;
+  --accent-hover: #0B2E4F;
+  --accent-text: #FFFFFF;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+
+  --success-text: #15803D;
+  --success-bg: #F0FDF4;
+  --warning-text: #B45309;
+  --warning-bg: #FFFBEB;
+  --danger-text: #B91C1C;
+  --danger-bg: #FEF2F2;
+
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0B1120;
+  --bg-card: #1E293B;
+  --bg-muted: #0F172A;
+  --border: #334155;
+  --border-dashed: #475569;
+
+  --accent: #3B82F6;
+  --accent-hover: #2563EB;
+  --accent-text: #FFFFFF;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+
+  --success-text: #34D399;
+  --success-bg: #064E3B;
+  --warning-text: #FBBF24;
+  --warning-bg: #451A03;
+  --danger-text: #F87171;
+  --danger-bg: #450A0A;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
