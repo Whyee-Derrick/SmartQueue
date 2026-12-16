@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Student Account — SmartQueue</title>
+    <meta name="description" content="One-time student registration for SmartQueue Student Dues Portal." />
+    <link rel="stylesheet" href="css/theme.css" />
+    <style>
+      .auth-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+      }
+
+      .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--accent);
+        color: var(--text-primary);
+      }
+
+      .auth-card {
+        width: 100%;
+        max-width: 424px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        padding: 32px;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 22px;
+        color: var(--text-primary);
+      }
+
+      .brand-name {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .auth-heading {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        margin-top: 6px;
+        margin-bottom: 6px;
+        line-height: 1.25;
+      }
+
+      .auth-subtitle {
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        margin-bottom: 22px;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+      }
+
+      .input-wrapper {
+        position: relative;
+      }
+
+      .form-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        color: var(--text-primary);
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+
+      .form-input.mono {
+        font-family: var(--font-mono);
+      }
+
+      .form-input.has-toggle {
+        padding-right: 40px;
+      }
+
+      .form-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .form-input:focus {
+        border-color: var(--accent);
+      }
+
+      .field-hint {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        padding: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+
+      .password-toggle:hover {
+        color: var(--text-secondary);
+      }
+
+      .alert-banner {
+        display: none;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+      }
+
+      .alert-banner.is-error {
+        display: block;
+        color: var(--danger-text);
+        background: var(--danger-bg);
+      }
+
+      .alert-banner.is-success {
+        display: block;
+        color: var(--success-text);
+        background: var(--success-bg);
+      }
+
+      .btn-primary {
+        width: 100%;
+        height: 42px;
+        margin-top: 4px;
+        background: var(--accent);
+        color: var(--accent-text);
+        border: none;
+        border-radius: var(--radius-control);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .auth-footer {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+      }
+
+      .auth-link {
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .auth-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top-right theme switcher -->
+    <button
+      type="button"
+      id="themeToggleBtn"
+      class="theme-toggle"
+      aria-label="Toggle dark theme"
+      title="Toggle dark mode"
+    >
+      <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path>
+        <path d="m19.07 4.93-1.41 1.41"></path>
+      </svg>
+    </button>
+
+    <main class="auth-page">
+      <section class="auth-card" aria-labelledby="signupTitle">
+        <div class="brand-row">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <path d="M16 2v4"></path>
+            <path d="M8 2v4"></path>
+            <path d="M3 10h18"></path>
+            <path d="m9 16 2 2 4-4"></path>
+          </svg>
+          <span class="brand-name">SmartQueue</span>
+        </div>
+
+        <p class="eyebrow">One-Time Registration</p>
+        <h1 id="signupTitle" class="auth-heading">Create student account</h1>
+        <p class="auth-subtitle">Register once to book and manage your dues appointments.</p>
+
+        <div id="signupAlert" class="alert-banner" role="alert" aria-live="polite"></div>
+
+        <form id="signupForm" novalidate>
+          <div class="form-group">
+            <label for="fullNameInput" class="form-label">Full Name</label>
+            <input
+              type="text"
+              id="fullNameInput"
+              name="fullName"
+              class="form-input"
+              placeholder="e.g., Kwame Mensah"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="indexNumberInput" class="form-label">Index Number</label>
+            <input
+              type="text"
+              id="indexNumberInput"
+              name="indexNumber"
+              class="form-input mono"
+              placeholder="0325080455"
+              maxlength="10"
+              inputmode="numeric"
+              required
+            />
+            <p class="field-hint">Enter your 10-digit index number, including leading zeros.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="emailInput" class="form-label">Email Address</label>
+            <input
+              type="email"
+              id="emailInput"
+              name="email"
+              class="form-input"
+              placeholder="name@student.edu.gh"
+              autocomplete="email"
+              required
+            />
+            <p class="field-hint">Used for booking confirmation and reminders.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="passwordInput" class="form-label">Password</label>
+            <div class="input-wrapper">
+              <input
+                type="password"
+                id="passwordInput"
+                name="password"
+                class="form-input has-toggle"
+                placeholder="Enter your password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                data-target="passwordInput"
+                aria-label="Show password"
+              >
+                <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                  <line x1="2" x2="22" y1="2" y2="22"></line>
+                </svg>
+              </button>
+            </div>
+            <p class="field-hint">Minimum 8 characters</p>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPasswordInput" class="form-label">Confirm Password</label>
+            <div class="input-wrapper">
+              <input
+                type="password"
+                id="confirmPasswordInput"
+                name="confirmPassword"
+                class="form-input has-toggle"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                data-target="confirmPasswordInput"
+                aria-label="Show confirm password"
+              >
+                <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                  <line x1="2" x2="22" y1="2" y2="22"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">Create account</button>
+        </form>
+      </section>
+
+      <p class="auth-footer">
+        Already have an account?
+        <a href="index.html" class="auth-link">Sign In</a>
+      </p>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script>
+      // Toggle light/dark theme attribute on <html>
+      function toggleTheme() {
+        const root = document.documentElement;
+        const isDark = root.getAttribute("data-theme") === "dark";
+        const moonIcon = document.getElementById("themeIconMoon");
+        const sunIcon = document.getElementById("themeIconSun");
+
+        if (isDark) {
+          root.removeAttribute("data-theme");
+          moonIcon.style.display = "block";
+          sunIcon.style.display = "none";
+        } else {
+          root.setAttribute("data-theme", "dark");
+          moonIcon.style.display = "none";
+          sunIcon.style.display = "block";
+        }
+      }
+
+      // Toggle password visibility for a specific input field
+      function togglePasswordVisibility(buttonEl) {
+        const targetId = buttonEl.getAttribute("data-target");
+        const input = document.getElementById(targetId);
+        const eyeOpen = buttonEl.querySelector(".eye-open");
+        const eyeClosed = buttonEl.querySelector(".eye-closed");
+        const isHidden = input.type === "password";
+
+        input.type = isHidden ? "text" : "password";
+        eyeOpen.style.display = isHidden ? "none" : "block";
+        eyeClosed.style.display = isHidden ? "block" : "none";
+      }
+
+      // Show an error or success message in the alert box
+      function showAlert(message, type) {
+        const box = document.getElementById("signupAlert");
+        box.textContent = message;
+        box.className = "alert-banner " + (type === "success" ? "is-success" : "is-error");
+      }
+
+      // Clear any displayed alert message
+      function clearAlert() {
+        const box = document.getElementById("signupAlert");
+        box.textContent = "";
+        box.className = "alert-banner";
+      }
+
+      // Validate all registration inputs before calling SmartQueueDB
+      function validateSignupFields(fullName, indexNumber, email, password, confirmPassword) {
+        if (!fullName) {
+          return "Please enter your full name.";
+        }
+        if (!/^\d{10}$/.test(indexNumber)) {
+          return "Index number must be exactly 10 digits (including leading zeros).";
+        }
+        if (!email || !email.includes("@")) {
+          return "Please enter a valid email address.";
+        }
+        if (password.length < 8) {
+          return "Password must be at least 8 characters long.";
+        }
+        if (password !== confirmPassword) {
+          return "Passwords do not match. Please re-enter them.";
+        }
+        return null;
+      }
+
+      // Handle student account registration via SmartQueueDB
+      function handleSignupSubmit(event) {
+        event.preventDefault();
+        clearAlert();
+
+        const fullName = document.getElementById("fullNameInput").value.trim();
+        const indexNumber = document.getElementById("indexNumberInput").value.trim();
+        const email = document.getElementById("emailInput").value.trim();
+        const password = document.getElementById("passwordInput").value;
+        const confirmPassword = document.getElementById("confirmPasswordInput").value;
+
+        const validationError = validateSignupFields(fullName, indexNumber, email, password, confirmPassword);
+        if (validationError) {
+          showAlert(validationError, "error");
+          return;
+        }
+
+        const result = SmartQueueDB.registerStudent({
+          fullName,
+          indexNumber,
+          email,
+          password
+        });
+
+        if (!result.ok) {
+          showAlert(result.error, "error");
+          return;
+        }
+
+        showAlert("Account created! Redirecting to your dashboard...", "success");
+        window.location.href = "student-dashboard.html";
+      }
+
+      // Initialize seed data and bind click/submit listeners
+      async function initSignupPage() {
+        await SmartQueueDB.init();
+
+        document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+        document.getElementById("signupForm").addEventListener("submit", handleSignupSubmit);
+
+        const toggleButtons = document.querySelectorAll(".password-toggle");
+        toggleButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            togglePasswordVisibility(btn);
+          });
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", initSignupPage);
+    </script>
+  </body>
+</html>
