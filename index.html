@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartQueue — Student Dues Portal</title>
+    <meta name="description" content="Student dues appointment booking and queue management portal." />
+    <meta property="og:title" content="SmartQueue — Student Dues Portal" />
+    <meta property="og:description" content="Student dues appointment booking and queue management portal." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="css/theme.css" />
+
+    <style>
+      .auth-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+
+      .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--accent);
+        color: var(--text-primary);
+      }
+
+      .auth-card {
+        width: 100%;
+        max-width: 400px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        padding: 32px;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 22px;
+        color: var(--text-primary);
+      }
+
+      .brand-name {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .auth-heading {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        margin-top: 6px;
+        margin-bottom: 6px;
+        line-height: 1.25;
+      }
+
+      .auth-subtitle {
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        margin-bottom: 22px;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+      }
+
+      .input-wrapper {
+        position: relative;
+      }
+
+      .form-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        color: var(--text-primary);
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+
+      .form-input.mono {
+        font-family: var(--font-mono);
+      }
+
+      .form-input.has-toggle {
+        padding-right: 40px;
+      }
+
+      .form-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .form-input:focus {
+        border-color: var(--accent);
+      }
+
+      .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        padding: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+
+      .password-toggle:hover {
+        color: var(--text-secondary);
+      }
+
+      .error-banner {
+        display: none;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: var(--danger-text);
+        background: var(--danger-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+      }
+
+      .error-banner.is-visible {
+        display: block;
+      }
+
+      .btn-primary {
+        width: 100%;
+        height: 42px;
+        margin-top: 4px;
+        background: var(--accent);
+        color: var(--accent-text);
+        border: none;
+        border-radius: var(--radius-control);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .card-help {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .auth-footer {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+      }
+
+      .auth-link {
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .auth-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top-right theme switcher -->
+    <button
+      type="button"
+      id="themeToggleBtn"
+      class="theme-toggle"
+      aria-label="Toggle dark theme"
+      title="Toggle dark mode"
+    >
+      <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path>
+        <path d="m19.07 4.93-1.41 1.41"></path>
+      </svg>
+    </button>
+
+    <main class="auth-page">
+      <section class="auth-card" aria-labelledby="loginTitle">
+        <div class="brand-row">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <path d="M16 2v4"></path>
+            <path d="M8 2v4"></path>
+            <path d="M3 10h18"></path>
+            <path d="m9 16 2 2 4-4"></path>
+          </svg>
+          <span class="brand-name">SmartQueue</span>
+        </div>
+
+        <p class="eyebrow">Student Dues Portal</p>
+        <h1 id="loginTitle" class="auth-heading">Sign in</h1>
+        <p class="auth-subtitle">Enter your credentials to access your dashboard.</p>
+
+        <div id="loginError" class="error-banner" role="alert" aria-live="polite"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label for="idInput" class="form-label">Index Number / ID</label>
+            <input
+              type="text"
+              id="idInput"
+              name="idInput"
+              class="form-input mono"
+              placeholder="0325080455"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="passwordInput" class="form-label">Password</label>
+            <div class="input-wrapper">
+              <input
+                type="password"
+                id="passwordInput"
+                name="password"
+                class="form-input has-toggle"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                id="togglePasswordBtn"
+                class="password-toggle"
+                aria-label="Show password"
+              >
+                <svg id="eyeOpenIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg id="eyeClosedIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                  <line x1="2" x2="22" y1="2" y2="22"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+
+        <p class="card-help">Need login help? Visit the dues desk.</p>
+      </section>
+
+      <p class="auth-footer">
+        First time paying dues?
+        <a href="signup.html" class="auth-link">Create student account</a>
+      </p>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+
+  </body>
+</html>
