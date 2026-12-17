@@ -4,7 +4,7 @@
  * - Reads/writes localStorage key "smartqueue_theme"
  * - Defaults to "light" if nothing is saved
  * - Applies document.documentElement.setAttribute("data-theme", theme)
- * - Safely wires #themeToggle if present (does nothing on index.html / signup.html)
+ * - Safely wires #themeToggle if present on any page
  * - Swaps monochrome SVG icon (moon in Light Mode, sun in Dark Mode) + aria-label
  */
 
@@ -65,21 +65,23 @@
 
   /** Apply theme to <html> and sync #themeToggle if it exists on the page. */
   function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
+    const resolved = theme === DARK ? DARK : LIGHT;
+    document.documentElement.setAttribute('data-theme', resolved);
     const btn = document.getElementById(TOGGLE_ID);
     if (btn) {
-      updateToggleButton(btn, theme);
+      updateToggleButton(btn, resolved);
     }
   }
 
-  /** Toggle between light and dark, persist, and apply. */
+  /** Toggle between light and dark using live DOM state, persist, and apply. */
   function toggleTheme() {
-    const next = getSavedTheme() === DARK ? LIGHT : DARK;
+    const isDark = document.documentElement.getAttribute('data-theme') === DARK;
+    const next = isDark ? LIGHT : DARK;
     saveTheme(next);
     applyTheme(next);
   }
 
-  /** Attach click listener to #themeToggle if present (skips auth pages). */
+  /** Attach click listener to #themeToggle if present. */
   function wireToggleButton() {
     const btn = document.getElementById(TOGGLE_ID);
     if (!btn) return;

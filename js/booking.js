@@ -1,257 +1,291 @@
+// Standalone Appointment Booking page (SmartQueue)
+(function () {
+  "use strict";
 
-const dateInput = document.getElementById("appointmentDate");
-const slotsContainer = document.getElementById("slotsContainer");
-const bookButton = document.getElementById("bookButton");
-const slotCount = document.getElementById("slotCount");
-const message = document.getElementById("message");
+  const DEFAULT_DEMO_DATE = "2026-12-15";
 
-let selectedTime = null;
-let currentSession = null;
+  let dateInput = null;
+  let slotsContainer = null;
+  let bookButton = null;
+  let slotCount = null;
+  let messageEl = null;
 
-function getLocalDate() {
+  let selectedTime = null;
+  let currentSession = null;
+
+  function init() {
+    dateInput = document.getElementById("appointmentDate");
+    slotsContainer = document.getElementById("slotsContainer");
+    bookButton = document.getElementById("bookButton");
+    slotCount = document.getElementById("slotCount");
+    messageEl = document.getElementById("message");
+
+    const logoutButton = document.getElementById("logoutButton");
+    if (logoutButton) {
+      logoutButton.addEventListener("click", () => {
+        if (typeof SmartQueueDB !== "undefined") {
+          SmartQueueDB.logout();
+        }
+      });
+    }
+
+    if (dateInput) {
+      dateInput.addEventListener("change", () => {
+        selectedTime = null;
+        loadSlots(true);
+        displayQueue();
+      });
+    }
+
+    if (bookButton) {
+      bookButton.addEventListener("click", confirmBooking);
+    }
+
+    startBookingPage();
+  }
+
+  function getLocalDate() {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
     const day = String(now.getDate()).padStart(2, "0");
-
     return `${year}-${month}-${day}`;
-}
+  }
 
-function showMessage(text, isError = false) {
-    message.textContent = text;
-    message.className = isError ? "message error" : "message";
-    message.style.display = "block";
-}
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
-function hideMessage() {
-    message.style.display = "none";
-}
+  function showMessage(text, isError = false) {
+    if (!messageEl) return;
+    messageEl.textContent = text;
+    messageEl.className = isError ? "message error" : "message";
+    messageEl.style.display = "block";
+  }
 
-async function startBookingPage() {
+  function hideMessage() {
+    if (!messageEl) return;
+    messageEl.textContent = "";
+    messageEl.style.display = "none";
+  }
+
+  async function startBookingPage() {
+    if (typeof SmartQueueDB === "undefined") {
+      showMessage("Unable to load app storage. Please refresh the page.", true);
+      return;
+    }
+
     await SmartQueueDB.init();
 
     currentSession = SmartQueueDB.getSession();
-
     if (!currentSession || currentSession.role !== "student") {
-        document.body.innerHTML = `
-            <main class="page-container">
-                <h2>Student login required</h2>
-                <p>Please log in through the SmartQueue login page.</p>
-                <a href="index.html">Return to login</a>
-            </main>
-        `;
-        return;
+      window.location.href = "index.html";
+      return;
     }
 
-    document.getElementById("studentName").textContent =
-        currentSession.fullName;
+    const studentNameEl = document.getElementById("studentName");
+    if (studentNameEl) {
+      studentNameEl.textContent = currentSession.fullName;
+    }
 
-    dateInput.min = getLocalDate();
-    dateInput.value = getLocalDate();
+    if (dateInput) {
+      const today = getLocalDate();
+      const hasTodaySlots = SmartQueueDB.getSlots(today).length > 0;
+      dateInput.value = hasTodaySlots ? today : DEFAULT_DEMO_DATE;
+    }
 
-    loadSlots();
+    loadSlots(true);
     displayAppointment();
     displayQueue();
-}
+  }
 
-function loadSlots() {
+  function loadSlots(clearMsg = false) {
+    if (!dateInput || !slotsContainer || !bookButton || !slotCount) return;
+
     const date = dateInput.value;
 
     selectedTime = null;
     bookButton.disabled = true;
-    hideMessage();
+    if (clearMsg) hideMessage();
+
+    if (!date) {
+      slotsContainer.innerHTML =
+        `<p class="empty-message">Please choose an appointment date.</p>`;
+      slotCount.textContent = "0 slots";
+      return;
+    }
 
     const slots = SmartQueueDB.getSlots(date);
 
     slotsContainer.innerHTML = "";
-    slotCount.textContent = `${slots.length} slots`;
+    slotCount.textContent = `${slots.length} ${slots.length === 1 ? "slot" : "slots"}`;
 
     if (slots.length === 0) {
-        slotsContainer.innerHTML =
-            `<p class="empty-message">No time slots have been scheduled for this date.</p>`;
-        return;
+      slotsContainer.innerHTML =
+        `<p class="empty-message">No time slots have been scheduled for this date.</p>`;
+      return;
     }
 
-    slots.forEach(slot => {
-        const button = document.createElement("button");
-        button.className = "slot";
-        button.type = "button";
+    slots.forEach((slot) => {
+      const button = document.createElement("button");
+      button.className = "slot";
+      button.type = "button";
 
-        const available =
-            slot.isOpen && slot.remaining > 0;
+      const available = slot.isOpen && slot.remaining > 0;
+      button.disabled = !available;
 
-        button.disabled = !available;
+      let availabilityText;
+      if (!slot.isOpen) {
+        availabilityText = "Closed";
+      } else if (slot.remaining === 0) {
+        availabilityText = "Fully booked";
+      } else {
+        availabilityText = `${slot.remaining} ${slot.remaining === 1 ? "space" : "spaces"} remaining`;
+      }
 
-        let availabilityText;
+      button.innerHTML = `
+        <strong>${escapeHtml(slot.time)}</strong>
+        <small>${escapeHtml(availabilityText)}</small>
+      `;
 
-        if (!slot.isOpen) {
-            availabilityText = "Closed";
-        } else if (slot.remaining === 0) {
-            availabilityText = "Fully booked";
-        } else {
-            availabilityText = `${slot.remaining} spaces remaining`;
-        }
+      if (available) {
+        button.addEventListener("click", () => {
+          slotsContainer.querySelectorAll(".slot").forEach((item) => {
+            item.classList.remove("selected");
+          });
 
-        button.innerHTML = `
-            <strong>${slot.time}</strong>
-            <small>${availabilityText}</small>
-        `;
+          button.classList.add("selected");
+          selectedTime = slot.time;
+          bookButton.disabled = false;
+          hideMessage();
+        });
+      }
 
-        if (available) {
-            button.addEventListener("click", () => {
-                document.querySelectorAll(".slot").forEach(item => {
-                    item.classList.remove("selected");
-                });
-
-                button.classList.add("selected");
-                selectedTime = slot.time;
-                bookButton.disabled = false;
-                hideMessage();
-            });
-        }
-
-        slotsContainer.appendChild(button);
+      slotsContainer.appendChild(button);
     });
-}
+  }
 
-function confirmBooking() {
+  function confirmBooking() {
     if (!selectedTime) {
-        showMessage("Please select a time slot.", true);
-        return;
+      showMessage("Please select a time slot.", true);
+      return;
+    }
+
+    if (!dateInput || !dateInput.value) {
+      showMessage("Please select an appointment date.", true);
+      return;
     }
 
     const result = SmartQueueDB.createBooking(
-        currentSession.indexNumber,
-        dateInput.value,
-        selectedTime
+      currentSession.indexNumber,
+      dateInput.value,
+      selectedTime
     );
 
     if (!result.ok) {
-        showMessage(result.error, true);
-        loadSlots();
-        return;
+      showMessage(result.error, true);
+      loadSlots(false);
+      return;
     }
 
     selectedTime = null;
-    bookButton.disabled = true;
+    if (bookButton) bookButton.disabled = true;
 
     showMessage(
-        `Appointment confirmed! Your queue number is ${result.booking.queueNumber}.`
+      `Appointment confirmed! Your queue number is ${result.booking.queueNumber}.`
     );
 
-    loadSlots();
+    loadSlots(false);
     displayAppointment();
     displayQueue();
-}
+  }
 
-function displayAppointment() {
-    const bookings = SmartQueueDB.getStudentBookings(
-        currentSession.indexNumber
-    );
-
-    const activeBookings = bookings.filter(
-        booking => booking.status === "Confirmed"
-    );
-
+  function displayAppointment() {
     const container = document.getElementById("appointmentDetails");
+    if (!container || !currentSession) return;
+
+    const bookings = SmartQueueDB.getStudentBookings(currentSession.indexNumber);
+    const activeBookings = bookings.filter((booking) => booking.status === "Confirmed");
 
     if (activeBookings.length === 0) {
-        container.innerHTML =
-            `<p class="empty-message">No active appointment.</p>`;
-        return;
+      container.innerHTML = `<p class="empty-message">No active appointment.</p>`;
+      return;
     }
 
     const booking = activeBookings[activeBookings.length - 1];
 
     container.innerHTML = `
-        <p class="detail-line">
-            <strong>Reference:</strong> ${booking.ref}
-        </p>
-        <p class="detail-line">
-            <strong>Queue number:</strong> ${booking.queueNumber}
-        </p>
-        <p class="detail-line">
-            <strong>Date:</strong> ${booking.date}
-        </p>
-        <p class="detail-line">
-            <strong>Time:</strong> ${booking.time}
-        </p>
-        <p class="detail-line">
-            <strong>Status:</strong> ${booking.status}
-        </p>
-        <button class="cancel-button" id="cancelBooking">
-            Cancel Appointment
-        </button>
+      <p class="detail-line">
+        <strong>Reference:</strong> ${escapeHtml(booking.ref)}
+      </p>
+      <p class="detail-line">
+        <strong>Queue number:</strong> ${escapeHtml(booking.queueNumber)}
+      </p>
+      <p class="detail-line">
+        <strong>Date:</strong> ${escapeHtml(booking.date)}
+      </p>
+      <p class="detail-line">
+        <strong>Time:</strong> ${escapeHtml(booking.time)}
+      </p>
+      <p class="detail-line">
+        <strong>Status:</strong> ${escapeHtml(booking.status)}
+      </p>
+      <button type="button" class="cancel-button" id="cancelBooking">
+        Cancel Appointment
+      </button>
     `;
 
-    document.getElementById("cancelBooking").addEventListener("click", () => {
+    const cancelBtn = document.getElementById("cancelBooking");
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", () => {
         const confirmed = window.confirm(
-            "Are you sure you want to cancel this appointment?"
+          "Are you sure you want to cancel this appointment?"
         );
-
         if (!confirmed) return;
 
         SmartQueueDB.updateBookingStatus(booking.ref, "Cancelled");
-
         showMessage("Your appointment has been cancelled.");
 
         displayAppointment();
         displayQueue();
-        loadSlots();
-    });
-}
+        loadSlots(false);
+      });
+    }
+  }
 
-function displayQueue() {
+  function displayQueue() {
     const container = document.getElementById("queueDetails");
+    if (!container || !dateInput) return;
+
     const nowServing = SmartQueueDB.getNowServing(dateInput.value);
 
     if (!nowServing) {
-        container.innerHTML =
-            `<p class="empty-message">No confirmed queue for this date.</p>`;
-        return;
+      container.innerHTML =
+        `<p class="empty-message">No confirmed queue for this date.</p>`;
+      return;
     }
 
     container.innerHTML = `
-        <p class="detail-line">
-            <strong>Now serving:</strong> ${nowServing.queueNumber}
-        </p>
-        <p class="detail-line">
-            <strong>Student:</strong> ${nowServing.studentName}
-        </p>
-        <p class="detail-line">
-            <strong>Appointment:</strong> ${nowServing.time}
-        </p>
+      <p class="detail-line">
+        <strong>Now serving:</strong> ${escapeHtml(nowServing.queueNumber)}
+      </p>
+      <p class="detail-line">
+        <strong>Student:</strong> ${escapeHtml(nowServing.studentName)}
+      </p>
+      <p class="detail-line">
+        <strong>Appointment:</strong> ${escapeHtml(nowServing.time)}
+      </p>
     `;
-}
+  }
 
-dateInput.addEventListener("change", () => {
-    selectedTime = null;
-    loadSlots();
-    displayQueue();
-});
-
-bookButton.addEventListener("click", confirmBooking);
-
-document.getElementById("themeToggle").addEventListener("click", () => {
-    const isDark =
-        document.documentElement.getAttribute("data-theme") === "dark";
-
-    document.documentElement.setAttribute(
-        "data-theme",
-        isDark ? "light" : "dark"
-    );
-
-    localStorage.setItem("smartqueue_theme", isDark ? "light" : "dark");
-});
-
-document.getElementById("logoutButton").addEventListener("click", () => {
-    SmartQueueDB.logout();
-});
-
-const savedTheme = localStorage.getItem("smartqueue_theme");
-
-if (savedTheme === "dark") {
-    document.documentElement.setAttribute("data-theme", "dark");
-}
-
-startBookingPage();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
