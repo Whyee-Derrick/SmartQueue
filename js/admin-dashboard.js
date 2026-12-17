@@ -12,6 +12,11 @@
     bannerTimer: null
   };
 
+  function getDB() {
+    if (typeof SmartQueueDB !== "undefined") return SmartQueueDB;
+    return window.SmartQueueDB || null;
+  }
+
   function escapeHtml(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -93,8 +98,8 @@
     const menuWidth = menu.offsetWidth || 172;
     const menuHeight = menu.offsetHeight || 116;
 
-    let left = rect.right - menuWidth;
-    if (left < 8) left = 8;
+    const maxLeft = Math.max(8, window.innerWidth - menuWidth - 8);
+    const left = Math.min(maxLeft, Math.max(8, rect.right - menuWidth));
 
     let top = rect.bottom + 6;
     if (top + menuHeight > window.innerHeight - 8) {
@@ -144,11 +149,14 @@
   }
 
   function renderNowServing(bookings) {
+    const db = getDB();
+    if (!db) return;
+
     const queueEl = document.getElementById("now-serving-queue");
     const studentEl = document.getElementById("now-serving-student");
     const ctaBtn = document.getElementById("complete-next-btn");
 
-    const current = window.SmartQueueDB.getNowServing(state.selectedDate);
+    const current = db.getNowServing(state.selectedDate);
     const waitingList = bookings.filter(function (b) {
       return b.status === "Confirmed";
     });
@@ -254,6 +262,9 @@
   }
 
   function renderDashboard() {
+    const db = getDB();
+    if (!db) return;
+
     closeRowActionMenu();
 
     const dateDisplay = document.getElementById("selected-date-display");
@@ -261,8 +272,8 @@
       dateDisplay.textContent = formatDateDisplay(state.selectedDate);
     }
 
-    const bookings = window.SmartQueueDB.getBookings(state.selectedDate);
-    const slots = window.SmartQueueDB.getSlots(state.selectedDate);
+    const bookings = db.getBookings(state.selectedDate);
+    const slots = db.getSlots(state.selectedDate);
 
     renderKPIs(bookings, slots);
     renderNowServing(bookings);
@@ -270,8 +281,10 @@
   }
 
   function handleStatusUpdate(ref, newStatus) {
-    if (!ref || !newStatus) return;
-    const updated = window.SmartQueueDB.updateBookingStatus(ref, newStatus);
+    const db = getDB();
+    if (!db || !ref || !newStatus) return;
+
+    const updated = db.updateBookingStatus(ref, newStatus);
     if (!updated) {
       showBanner("Could not update booking status.", "error");
       return;
@@ -284,10 +297,8 @@
     const logoutBtn = document.getElementById("logout-btn");
     if (logoutBtn) {
       logoutBtn.addEventListener("click", function () {
-        window.SmartQueueDB.logout();
-        if (!window.location.href.endsWith("index.html")) {
-          window.location.href = "index.html";
-        }
+        const db = getDB();
+        if (db) db.logout();
       });
     }
 
@@ -304,10 +315,13 @@
     const completeNextBtn = document.getElementById("complete-next-btn");
     if (completeNextBtn) {
       completeNextBtn.addEventListener("click", function () {
-        const current = window.SmartQueueDB.getNowServing(state.selectedDate);
+        const db = getDB();
+        if (!db) return;
+
+        const current = db.getNowServing(state.selectedDate);
         if (!current) return;
 
-        const next = window.SmartQueueDB.completeAndCallNext(state.selectedDate);
+        const next = db.completeAndCallNext(state.selectedDate);
         if (next) {
           showBanner(
             current.queueNumber + " marked Completed. Now serving " + next.queueNumber + ".",
@@ -333,12 +347,16 @@
 
     const filterButtons = document.querySelectorAll(".filter-btn[data-status]");
     filterButtons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.classList.contains("active")));
+
       btn.addEventListener("click", function () {
         const nextStatus = btn.getAttribute("data-status") || "All";
         state.statusFilter = nextStatus;
 
         filterButtons.forEach(function (other) {
-          other.classList.toggle("active", other === btn);
+          const isActive = other === btn;
+          other.classList.toggle("active", isActive);
+          other.setAttribute("aria-pressed", String(isActive));
         });
 
         renderDashboard();
@@ -394,18 +412,22 @@
     window.addEventListener("scroll", closeRowActionMenu, true);
 
     window.addEventListener("storage", function (event) {
-      if (event.key === "smartqueue_db_v1") {
+      if (event.key === "smartqueue_db_v1" || event.key === null) {
         renderDashboard();
       }
     });
   }
 
   async function initDashboard() {
-    if (!window.SmartQueueDB) return;
+    const db = getDB();
+    if (!db) {
+      showBanner("Unable to load app storage. Please refresh the page.", "error");
+      return;
+    }
 
-    await window.SmartQueueDB.init();
+    await db.init();
 
-    const session = window.SmartQueueDB.getSession();
+    const session = db.getSession();
     if (!session || session.role !== "admin") {
       window.location.replace("index.html");
       return;
@@ -428,5 +450,9 @@
     renderDashboard();
   }
 
-  document.addEventListener("DOMContentLoaded", initDashboard);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initDashboard);
+  } else {
+    initDashboard();
+  }
 })();
