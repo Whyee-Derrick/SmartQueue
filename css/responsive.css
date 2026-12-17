@@ -1,8 +1,8 @@
 /* css/responsive.css
    SmartQueue Shared Responsive Layout Rules
    - Does NOT define or change any colors (all colors come from theme.css)
-   - Desktop-down breakpoints: 1024px, 768px, 480px
-   - Covers: top navbar, student dashboard pass, booking calendar + slots,
+   - Desktop-down breakpoints: 1024px, 768px, 480px, 360px
+   - Covers: top navbar/topbar, student dashboard pass, booking calendar + slots,
      admin KPI grid, admin schedule rules + slots, scrollable tables,
      44px touch targets, centered auth cards
 */
@@ -28,10 +28,11 @@ html,
 body {
   max-width: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ============================================================
-   2. Top Navbar (shared across student-dashboard, book, admin)
+   2. Top Navbar / Topbar (shared across student, booking, admin)
       Brand + Now Serving pill + theme toggle + user/logout
    ============================================================ */
 .navbar,
@@ -47,7 +48,8 @@ header.navbar {
 }
 
 .navbar-brand,
-.brand {
+.brand,
+.brand-group {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -56,7 +58,8 @@ header.navbar {
 
 .navbar-brand span,
 .navbar-brand strong,
-.brand span {
+.brand span,
+.brand-group .brand-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -64,7 +67,8 @@ header.navbar {
 
 .navbar-right,
 .navbar-actions,
-.nav-actions {
+.nav-actions,
+.header-actions {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -74,14 +78,13 @@ header.navbar {
 
 /* ============================================================
    3. Reusable Grids
-      - .grid-2: Student dashboard 2x2 pass metadata,
-                 Book page calendar + time slots,
-                 Admin Schedule page Slot Rules + Active Time Slots
-      - .grid-4 / .kpi-grid: Admin 4-column KPI cards
+   - .grid-2: 2-column cards, booking layout, schedule layout
+   - .grid-4 / .kpi-grid: Admin 4-column KPI cards
    ============================================================ */
 .grid-2,
 .pass-meta,
 .booking-layout,
+.dashboard-grid,
 .schedule-layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -101,7 +104,8 @@ header.navbar {
    ============================================================ */
 .table-wrap,
 .table-container,
-.table-responsive {
+.table-responsive,
+.history-table-wrap {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
@@ -121,7 +125,8 @@ header.navbar {
       360px–420px phone friendly horizontal padding
    ============================================================ */
 .auth-wrap,
-.auth-container {
+.auth-container,
+.auth-page {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,7 +154,7 @@ button,
 
 /* ============================================================
    7. BREAKPOINT: <= 1024px (Tablet Landscape)
-      - Admin KPI grid: 4 columns -> 2 columns
+   - Admin KPI grid: 4 columns -> 2 columns
    ============================================================ */
 @media (max-width: 1024px) {
   .grid-4,
@@ -165,14 +170,14 @@ button,
 
 /* ============================================================
    8. BREAKPOINT: <= 768px (Tablet Portrait / Large Phone)
-      - 2-column layouts stack into 1 column
-        (calendar + slots, pass metadata 2x2, slot rules + active slots)
-      - Navbar wraps neatly on two rows without horizontal overflow
+   - 2-column layouts stack into 1 column
+   - Navbar / topbar wraps neatly without clipping or overflow
    ============================================================ */
 @media (max-width: 768px) {
   .grid-2,
   .pass-meta,
   .booking-layout,
+  .dashboard-grid,
   .schedule-layout {
     grid-template-columns: 1fr;
   }
@@ -183,13 +188,25 @@ button,
     gap: 0.75rem;
   }
 
-  /* Navbar wrapping: brand row stays compact, actions wrap underneath */
+  /* Navbar & topbar wrapping */
   .navbar,
   .top-nav,
   header.navbar {
     flex-wrap: wrap;
     row-gap: 0.5rem;
     padding: 0.75rem 0.875rem;
+  }
+
+  .topbar {
+    height: auto;
+    min-height: 64px;
+    padding-block: 0.5rem;
+  }
+
+  .topbar-inner {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    padding-inline: 1rem;
   }
 
   .navbar-brand,
@@ -199,7 +216,8 @@ button,
 
   .navbar-right,
   .navbar-actions,
-  .nav-actions {
+  .nav-actions,
+  .header-actions {
     flex: 1 1 100%;
     justify-content: flex-end;
     overflow-x: auto;
@@ -208,7 +226,8 @@ button,
 
   /* Auth pages */
   .auth-wrap,
-  .auth-container {
+  .auth-container,
+  .auth-page {
     padding: 1.25rem 1rem;
   }
 
@@ -219,10 +238,10 @@ button,
 
 /* ============================================================
    9. BREAKPOINT: <= 480px (Phone: 360px–420px target)
-      - Admin KPI grid: stays 2 columns compactly (1 col under 360px)
-      - Full-width touch-friendly buttons & inputs (min-height 44px)
-      - Touch-friendly #themeToggle / icon buttons
-      - Auth card horizontal padding clean for 360px
+   - Admin KPI grid: stays 2 columns compactly (1 col under 360px)
+   - Full-width touch-friendly buttons & inputs (min-height 44px)
+   - Touch-friendly #themeToggle / icon buttons
+   - Auth card clearance for fixed #themeToggle
    ============================================================ */
 @media (max-width: 480px) {
   .grid-4,
@@ -241,7 +260,9 @@ button,
 
   .navbar-right,
   .navbar-actions,
-  .nav-actions {
+  .nav-actions,
+  .topbar-actions,
+  .header-actions {
     gap: 0.375rem;
   }
 
@@ -265,23 +286,31 @@ button,
     padding: 0.625rem 0.75rem;
   }
 
+  /* Keep right padding clear of password eye-toggle icon on auth pages */
+  input.form-input.has-toggle {
+    padding-right: 2.75rem;
+  }
+
   textarea {
     min-height: 96px;
   }
 
-  /* Keep inline navbar buttons auto-width so header doesn't stack awkwardly */
+  /* Keep inline navbar/topbar buttons auto-width so header stays compact */
   .navbar-right button,
   .navbar-right .btn,
   .navbar-actions button,
   .navbar-actions .btn,
   .nav-actions button,
-  .nav-actions .btn {
+  .nav-actions .btn,
+  .topbar-actions button,
+  .header-actions button {
     width: auto;
   }
 
   /* Touch targets for icon buttons & theme toggle */
   #themeToggle,
-  .icon-btn {
+  .icon-btn,
+  .btn-icon {
     min-width: 44px;
     min-height: 44px;
     display: inline-flex;
@@ -289,10 +318,11 @@ button,
     justify-content: center;
   }
 
-  /* Auth cards clean padding for 360px–420px screens */
+  /* Auth cards clean padding + top clearance for fixed #themeToggle */
   .auth-wrap,
-  .auth-container {
-    padding: 1rem 0.875rem;
+  .auth-container,
+  .auth-page {
+    padding: 4.5rem 0.875rem 1.25rem;
   }
 
   .auth-card {
@@ -309,7 +339,7 @@ button,
 
 /* ============================================================
    10. Extra-narrow safety (<= 360px)
-       - Admin KPI grid steps to 1 column
+   - Admin KPI grid steps to 1 column
    ============================================================ */
 @media (max-width: 360px) {
   .grid-4,
@@ -338,6 +368,7 @@ button,
 @media print {
   .navbar,
   .top-nav,
+  .topbar,
   #themeToggle {
     display: none !important;
   }

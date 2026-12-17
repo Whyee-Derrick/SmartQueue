@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
+  color-scheme: light;
+
   --bg-canvas: #F8FAFC;
   --bg-card: #FFFFFF;
   --bg-muted: #F1F5F9;
@@ -29,6 +31,8 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
+
   --bg-canvas: #0B1120;
   --bg-card: #1E293B;
   --bg-muted: #0F172A;

@@ -1,196 +1,218 @@
 // Authentication, registration, and silent role routing (Member 3)
+(function () {
+  "use strict";
 
-document.addEventListener("DOMContentLoaded", initAuthPage);
+  const STUDENT_HOME = "student.html";
+  const ADMIN_HOME = "admin-dashboard.html";
 
-/**
- * Initializes SmartQueueDB, redirects signed-in users,
- * and wires up UI controls and form handlers.
- */
-async function initAuthPage() {
-  await SmartQueueDB.init();
-  redirectIfAuthenticated();
+  document.addEventListener("DOMContentLoaded", initAuthPage);
 
-  initThemeToggle();
-  initPasswordToggles();
+  /**
+   * Initializes SmartQueueDB, redirects signed-in users on auth pages,
+   * and wires up password toggles and form handlers.
+   */
+  async function initAuthPage() {
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
 
-  const loginForm = document.getElementById("login-form");
-  if (loginForm) {
-    loginForm.addEventListener("submit", handleLoginSubmit);
-  }
+    // Do nothing on non-auth pages (e.g., student.html) to avoid redirect loops
+    if (!loginForm && !signupForm) return;
 
-  const registerForm = document.getElementById("register-form");
-  if (registerForm) {
-    registerForm.addEventListener("submit", handleRegisterSubmit);
-  }
-}
-
-/**
- * Checks if a user already has an active session and routes
- * them to the matching dashboard based on their role.
- */
-function redirectIfAuthenticated() {
-  const session = SmartQueueDB.getSession();
-  if (!session) return;
-
-  if (session.role === "admin") {
-    window.location.href = "admin-dashboard.html";
-  } else if (session.role === "student") {
-    window.location.href = "student-dashboard.html";
-  }
-}
-
-/**
- * Toggles light and dark mode using the data-theme attribute
- * defined in css/theme.css without touching storage directly.
- */
-function initThemeToggle() {
-  const toggleBtn = document.getElementById("theme-toggle");
-  const moonIcon = document.getElementById("theme-icon-moon");
-  const sunIcon = document.getElementById("theme-icon-sun");
-  if (!toggleBtn) return;
-
-  toggleBtn.addEventListener("click", () => {
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    if (isDark) {
-      document.documentElement.removeAttribute("data-theme");
-      if (moonIcon) moonIcon.hidden = false;
-      if (sunIcon) sunIcon.hidden = true;
-    } else {
-      document.documentElement.setAttribute("data-theme", "dark");
-      if (moonIcon) moonIcon.hidden = true;
-      if (sunIcon) sunIcon.hidden = false;
+    if (typeof SmartQueueDB === "undefined") {
+      showFormError("Unable to load app storage. Please refresh the page.");
+      return;
     }
-  });
-}
 
-/**
- * Enables show/hide password toggle buttons on password inputs.
- */
-function initPasswordToggles() {
-  const toggleButtons = document.querySelectorAll(".password-toggle");
+    await SmartQueueDB.init();
+    redirectIfAuthenticated();
 
-  toggleButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const targetId = button.getAttribute("data-target");
-      const input = document.getElementById(targetId);
-      if (!input) return;
+    initPasswordToggles();
 
-      const eyeIcon = button.querySelector(".icon-eye");
-      const eyeOffIcon = button.querySelector(".icon-eye-off");
-      const isHidden = input.type === "password";
+    if (loginForm) {
+      loginForm.addEventListener("submit", handleLoginSubmit);
+    }
 
-      input.type = isHidden ? "text" : "password";
-      button.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    if (signupForm) {
+      signupForm.addEventListener("submit", handleRegisterSubmit);
+    }
+  }
 
-      if (eyeIcon) eyeIcon.hidden = isHidden;
-      if (eyeOffIcon) eyeOffIcon.hidden = !isHidden;
+  /**
+   * Checks if a user already has an active session and routes
+   * them to the matching dashboard based on their role.
+   */
+  function redirectIfAuthenticated() {
+    const session = SmartQueueDB.getSession();
+    if (!session) return;
+
+    if (session.role === "admin") {
+      window.location.href = ADMIN_HOME;
+    } else if (session.role === "student") {
+      window.location.href = STUDENT_HOME;
+    }
+  }
+
+  /**
+   * Enables show/hide password toggle buttons on both index.html and signup.html.
+   */
+  function initPasswordToggles() {
+    const toggleButtons = document.querySelectorAll(".password-toggle");
+
+    toggleButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const targetId =
+          button.getAttribute("data-target") ||
+          (button.id === "togglePasswordBtn" ? "passwordInput" : null);
+
+        if (!targetId) return;
+        const input = document.getElementById(targetId);
+        if (!input) return;
+
+        const eyeOpen = button.querySelector("#eyeOpenIcon, .eye-open");
+        const eyeClosed = button.querySelector("#eyeClosedIcon, .eye-closed");
+        const isHidden = input.type === "password";
+
+        input.type = isHidden ? "text" : "password";
+
+        const labelTarget =
+          targetId === "confirmPasswordInput" ? "confirm password" : "password";
+        button.setAttribute(
+          "aria-label",
+          isHidden ? `Hide ${labelTarget}` : `Show ${labelTarget}`
+        );
+
+        if (eyeOpen) eyeOpen.style.display = isHidden ? "none" : "";
+        if (eyeClosed) eyeClosed.style.display = isHidden ? "" : "none";
+      });
     });
-  });
-}
-
-/**
- * Displays a validation or authentication error message in the form alert box.
- */
-function showFormError(message) {
-  const errorBox = document.getElementById("auth-error");
-  if (!errorBox) return;
-
-  errorBox.textContent = message;
-  errorBox.hidden = false;
-}
-
-/**
- * Clears and hides the form error alert box before re-validating.
- */
-function clearFormError() {
-  const errorBox = document.getElementById("auth-error");
-  if (!errorBox) return;
-
-  errorBox.textContent = "";
-  errorBox.hidden = true;
-}
-
-/**
- * Handles Sign In form submission and performs silent role routing
- * for both student index numbers and admin IDs.
- */
-function handleLoginSubmit(event) {
-  event.preventDefault();
-  clearFormError();
-
-  const idInput = document.getElementById("login-id").value.trim();
-  const password = document.getElementById("login-password").value;
-
-  if (!idInput || !password) {
-    showFormError("Please enter both your Index Number / ID and password.");
-    return;
   }
 
-  const result = SmartQueueDB.login(idInput, password);
-  if (!result.ok) {
-    showFormError(result.error);
-    return;
+  /**
+   * Returns the active alert banner element for either index.html or signup.html.
+   */
+  function getAlertElement() {
+    return (
+      document.getElementById("loginError") ||
+      document.getElementById("signupAlert")
+    );
   }
 
-  // Silent role routing based on returned user role
-  if (result.role === "admin") {
-    window.location.href = "admin-dashboard.html";
-  } else {
-    window.location.href = "student-dashboard.html";
-  }
-}
+  /**
+   * Displays a validation or authentication error message in the form alert box.
+   */
+  function showFormError(message) {
+    const alertBox = getAlertElement();
+    if (!alertBox) return;
 
-/**
- * Validates registration fields and creates a new student account
- * using SmartQueueDB.registerStudent().
- */
-function handleRegisterSubmit(event) {
-  event.preventDefault();
-  clearFormError();
-
-  const fullName = document.getElementById("reg-fullname").value.trim();
-  const indexNumber = document.getElementById("reg-index").value.trim();
-  const email = document.getElementById("reg-email").value.trim();
-  const password = document.getElementById("reg-password").value;
-  const confirmPassword = document.getElementById("reg-confirm-password").value;
-
-  if (!fullName) {
-    showFormError("Please enter your full name.");
-    return;
+    alertBox.textContent = message;
+    if (alertBox.id === "loginError") {
+      alertBox.classList.add("is-visible");
+    } else {
+      alertBox.classList.remove("is-success");
+      alertBox.classList.add("is-error");
+    }
   }
 
-  if (!/^\d{10}$/.test(indexNumber)) {
-    showFormError("Index number must be exactly 10 digits, including leading zeros.");
-    return;
+  /**
+   * Clears and hides the form alert box before re-validating.
+   */
+  function clearFormError() {
+    const alertBox = getAlertElement();
+    if (!alertBox) return;
+
+    alertBox.textContent = "";
+    alertBox.classList.remove("is-visible", "is-error", "is-success");
   }
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    showFormError("Please enter a valid student email address.");
-    return;
+  /**
+   * Handles Sign In form submission and performs silent role routing
+   * for both student index numbers and admin IDs.
+   */
+  function handleLoginSubmit(event) {
+    event.preventDefault();
+    clearFormError();
+
+    const idEl = document.getElementById("idInput");
+    const passwordEl = document.getElementById("passwordInput");
+    const idInput = idEl ? idEl.value.trim() : "";
+    const password = passwordEl ? passwordEl.value : "";
+
+    if (!idInput || !password) {
+      showFormError("Please enter both your Index Number / ID and password.");
+      return;
+    }
+
+    const result = SmartQueueDB.login(idInput, password);
+    if (!result.ok) {
+      showFormError(result.error);
+      return;
+    }
+
+    if (result.role === "admin") {
+      window.location.href = ADMIN_HOME;
+    } else {
+      window.location.href = STUDENT_HOME;
+    }
   }
 
-  if (password.length < 8) {
-    showFormError("Password must be at least 8 characters long.");
-    return;
+  /**
+   * Validates registration fields and creates a new student account
+   * using SmartQueueDB.registerStudent().
+   */
+  function handleRegisterSubmit(event) {
+    event.preventDefault();
+    clearFormError();
+
+    const fullNameEl = document.getElementById("fullNameInput");
+    const indexEl = document.getElementById("indexNumberInput");
+    const emailEl = document.getElementById("emailInput");
+    const passwordEl = document.getElementById("passwordInput");
+    const confirmEl = document.getElementById("confirmPasswordInput");
+
+    const fullName = fullNameEl ? fullNameEl.value.trim() : "";
+    const indexNumber = indexEl ? indexEl.value.trim() : "";
+    const email = emailEl ? emailEl.value.trim() : "";
+    const password = passwordEl ? passwordEl.value : "";
+    const confirmPassword = confirmEl ? confirmEl.value : "";
+
+    if (!fullName) {
+      showFormError("Please enter your full name.");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(indexNumber)) {
+      showFormError("Index number must be exactly 10 digits, including leading zeros.");
+      return;
+    }
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showFormError("Please enter a valid student email address.");
+      return;
+    }
+
+    if (password.length < 8) {
+      showFormError("Password must be at least 8 characters long.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      showFormError("Passwords do not match. Please re-enter your password.");
+      return;
+    }
+
+    const result = SmartQueueDB.registerStudent({
+      fullName,
+      indexNumber,
+      email,
+      password
+    });
+
+    if (!result.ok) {
+      showFormError(result.error);
+      return;
+    }
+
+    // Registration automatically creates a student session in SmartQueueDB
+    window.location.href = STUDENT_HOME;
   }
-
-  if (password !== confirmPassword) {
-    showFormError("Passwords do not match. Please re-enter your password.");
-    return;
-  }
-
-  const result = SmartQueueDB.registerStudent({
-    fullName,
-    indexNumber,
-    email,
-    password
-  });
-
-  if (!result.ok) {
-    showFormError(result.error);
-    return;
-  }
-
-  // Registration automatically creates a student session in SmartQueueDB
-  window.location.href = "student-dashboard.html";
-}
+})();
