@@ -6,8 +6,7 @@
     <title>Create Student Account — SmartQueue</title>
     <meta name="description" content="One-time student registration for SmartQueue Student Dues Portal." />
     <link rel="stylesheet" href="css/theme.css" />
-    <script src="js/storage.js"></script>
-    <script src="js/your-file.js"></script>
+    
     <style>
       .auth-page {
         min-height: 100vh;
@@ -217,14 +216,14 @@
       aria-label="Toggle dark theme"
       title="Toggle dark mode"
     >
-      <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-      </svg>
-      <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
+      <svg id="themeIconMoon" width="16" height="16" viewBox"0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
         <circle cx="12" cy="12" r="4"></circle>
         <path d="M12 2v2"></path>
         <path d="M12 20v2"></path>
-        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <svg id="themeIconSun" width="16" height="16" viewBox=
         <path d="m17.66 17.66 1.41 1.41"></path>
         <path d="M2 12h2"></path>
         <path d="M20 12h2"></path>
@@ -373,121 +372,7 @@
     </main>
 
     <script src="js/storage.js"></script>
-    <script>
-      // Toggle light/dark theme attribute on <html>
-      function toggleTheme() {
-        const root = document.documentElement;
-        const isDark = root.getAttribute("data-theme") === "dark";
-        const moonIcon = document.getElementById("themeIconMoon");
-        const sunIcon = document.getElementById("themeIconSun");
+    <script src="js/auth.js"></script>
 
-        if (isDark) {
-          root.removeAttribute("data-theme");
-          moonIcon.style.display = "block";
-          sunIcon.style.display = "none";
-        } else {
-          root.setAttribute("data-theme", "dark");
-          moonIcon.style.display = "none";
-          sunIcon.style.display = "block";
-        }
-      }
-
-      // Toggle password visibility for a specific input field
-      function togglePasswordVisibility(buttonEl) {
-        const targetId = buttonEl.getAttribute("data-target");
-        const input = document.getElementById(targetId);
-        const eyeOpen = buttonEl.querySelector(".eye-open");
-        const eyeClosed = buttonEl.querySelector(".eye-closed");
-        const isHidden = input.type === "password";
-
-        input.type = isHidden ? "text" : "password";
-        eyeOpen.style.display = isHidden ? "none" : "block";
-        eyeClosed.style.display = isHidden ? "block" : "none";
-      }
-
-      // Show an error or success message in the alert box
-      function showAlert(message, type) {
-        const box = document.getElementById("signupAlert");
-        box.textContent = message;
-        box.className = "alert-banner " + (type === "success" ? "is-success" : "is-error");
-      }
-
-      // Clear any displayed alert message
-      function clearAlert() {
-        const box = document.getElementById("signupAlert");
-        box.textContent = "";
-        box.className = "alert-banner";
-      }
-
-      // Validate all registration inputs before calling SmartQueueDB
-      function validateSignupFields(fullName, indexNumber, email, password, confirmPassword) {
-        if (!fullName) {
-          return "Please enter your full name.";
-        }
-        if (!/^\d{10}$/.test(indexNumber)) {
-          return "Index number must be exactly 10 digits (including leading zeros).";
-        }
-        if (!email || !email.includes("@")) {
-          return "Please enter a valid email address.";
-        }
-        if (password.length < 8) {
-          return "Password must be at least 8 characters long.";
-        }
-        if (password !== confirmPassword) {
-          return "Passwords do not match. Please re-enter them.";
-        }
-        return null;
-      }
-
-      // Handle student account registration via SmartQueueDB
-      function handleSignupSubmit(event) {
-        event.preventDefault();
-        clearAlert();
-
-        const fullName = document.getElementById("fullNameInput").value.trim();
-        const indexNumber = document.getElementById("indexNumberInput").value.trim();
-        const email = document.getElementById("emailInput").value.trim();
-        const password = document.getElementById("passwordInput").value;
-        const confirmPassword = document.getElementById("confirmPasswordInput").value;
-
-        const validationError = validateSignupFields(fullName, indexNumber, email, password, confirmPassword);
-        if (validationError) {
-          showAlert(validationError, "error");
-          return;
-        }
-
-        const result = SmartQueueDB.registerStudent({
-          fullName,
-          indexNumber,
-          email,
-          password
-        });
-
-        if (!result.ok) {
-          showAlert(result.error, "error");
-          return;
-        }
-
-        showAlert("Account created! Redirecting to your dashboard...", "success");
-        window.location.href = "student-dashboard.html";
-      }
-
-      // Initialize seed data and bind click/submit listeners
-      async function initSignupPage() {
-        await SmartQueueDB.init();
-
-        document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
-        document.getElementById("signupForm").addEventListener("submit", handleSignupSubmit);
-
-        const toggleButtons = document.querySelectorAll(".password-toggle");
-        toggleButtons.forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            togglePasswordVisibility(btn);
-          });
-        });
-      }
-
-      document.addEventListener("DOMContentLoaded", initSignupPage);
-    </script>
   </body>
 </html>
