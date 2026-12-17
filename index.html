@@ -10,8 +10,6 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="css/theme.css" />
-    <script src="js/storage.js"></script>
-    <script src="js/your-file.js"></script>
 
     <style>
       .auth-page {
@@ -311,87 +309,7 @@
     </main>
 
     <script src="js/storage.js"></script>
-    <script>
-      // Toggle light/dark theme attribute on <html>
-      function toggleTheme() {
-        const root = document.documentElement;
-        const isDark = root.getAttribute("data-theme") === "dark";
-        const moonIcon = document.getElementById("themeIconMoon");
-        const sunIcon = document.getElementById("themeIconSun");
+    <script src="js/auth.js"></script>
 
-        if (isDark) {
-          root.removeAttribute("data-theme");
-          moonIcon.style.display = "block";
-          sunIcon.style.display = "none";
-        } else {
-          root.setAttribute("data-theme", "dark");
-          moonIcon.style.display = "none";
-          sunIcon.style.display = "block";
-        }
-      }
-
-      // Show or hide the password field text
-      function togglePasswordVisibility() {
-        const input = document.getElementById("passwordInput");
-        const eyeOpen = document.getElementById("eyeOpenIcon");
-        const eyeClosed = document.getElementById("eyeClosedIcon");
-        const isHidden = input.type === "password";
-
-        input.type = isHidden ? "text" : "password";
-        eyeOpen.style.display = isHidden ? "none" : "block";
-        eyeClosed.style.display = isHidden ? "block" : "none";
-      }
-
-      // Display an error message inside the form banner
-      function showError(message) {
-        const box = document.getElementById("loginError");
-        box.textContent = message;
-        box.classList.add("is-visible");
-      }
-
-      // Hide any previous error message
-      function clearError() {
-        const box = document.getElementById("loginError");
-        box.textContent = "";
-        box.classList.remove("is-visible");
-      }
-
-      // Authenticate user via SmartQueueDB and route by role
-      function handleLoginSubmit(event) {
-        event.preventDefault();
-        clearError();
-
-        const idValue = document.getElementById("idInput").value.trim();
-        const passwordValue = document.getElementById("passwordInput").value;
-
-        if (!idValue || !passwordValue) {
-          showError("Please enter both your Index Number / ID and password.");
-          return;
-        }
-
-        const result = SmartQueueDB.login(idValue, passwordValue);
-        if (!result.ok) {
-          showError(result.error);
-          return;
-        }
-
-        if (result.role === "admin") {
-          window.location.href = "admin-dashboard.html";
-        } else {
-          window.location.href = "student-dashboard.html";
-        }
-      }
-
-      // Initialize seed data and attach UI event listeners
-      async function initLoginPage() {
-        await SmartQueueDB.init();
-
-        document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
-        document.getElementById("togglePasswordBtn").addEventListener("click", togglePasswordVisibility);
-        document.getElementById("loginForm").addEventListener("submit", handleLoginSubmit);
-      }
-
-      document.addEventListener("DOMContentLoaded", initLoginPage);
-    </script>
   </body>
 </html>
