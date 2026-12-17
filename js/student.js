@@ -25,7 +25,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 // Display student name and index number in the top bar
 function renderStudentHeader(session) {
   document.getElementById("navStudentName").textContent = session.fullName;
-  document.getElementById("navStudentIndex").textContent = session.indexNumber;
+  const indexEl = document.getElementById("navStudentIndex");
+  if (indexEl) indexEl.textContent = session.indexNumber;
 }
 
 // Wire up top bar controls, booking modal, and cancel confirmation modal
@@ -33,8 +34,6 @@ function bindStaticEvents() {
   document.getElementById("logoutBtn").addEventListener("click", () => {
     SmartQueueDB.logout();
   });
-
-  document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
 
   document.getElementById("openBookModalBtn").addEventListener("click", () => {
     openBookingModal(null);
@@ -63,31 +62,6 @@ function bindStaticEvents() {
       closeCancelModal();
     }
   });
-}
-
-// Toggle [data-theme="dark"] on <html> using css/theme.css tokens
-function toggleTheme() {
-  const html = document.documentElement;
-  const isDark = html.getAttribute("data-theme") === "dark";
-  const icon = document.getElementById("themeIcon");
-
-  if (isDark) {
-    html.removeAttribute("data-theme");
-    icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
-  } else {
-    html.setAttribute("data-theme", "dark");
-    icon.innerHTML = `
-      <circle cx="12" cy="12" r="5"></circle>
-      <line x1="12" y1="1" x2="12" y2="3"></line>
-      <line x1="12" y1="21" x2="12" y2="23"></line>
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-      <line x1="1" y1="12" x2="3" y2="12"></line>
-      <line x1="21" y1="12" x2="23" y2="12"></line>
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-    `;
-  }
 }
 
 // Re-render live serving badge, active pass ticket(s), and history table
@@ -212,10 +186,10 @@ function bindTicketCardActions(container) {
       const ref = btn.dataset.ref;
       try {
         await navigator.clipboard.writeText(ref);
+        showBanner(`Copied reference ${ref} to clipboard.`, "success");
       } catch {
-        // Clipboard permission fallback: still show confirmation
+        showBanner(`Could not copy automatically. Reference: ${ref}`, "warning");
       }
-      showBanner(`Copied reference ${ref} to clipboard.`, "success");
     });
   });
 
@@ -249,13 +223,14 @@ function renderHistoryTable(historyBookings) {
   }
 
   tbody.innerHTML = ordered.map((b) => {
-    const badgeClass = `status-${b.status.toLowerCase()}`;
+    const statusText = b.status || "Unknown";
+    const badgeClass = `status-${statusText.toLowerCase().replace(/[^a-z0-9-]/g, "")}`;
     return `
       <tr>
         <td class="history-queue mono">${escapeHtml(b.queueNumber)}</td>
         <td class="mono">${escapeHtml(formatDisplayDate(b.date))}</td>
         <td class="mono">${escapeHtml(b.time)}</td>
-        <td><span class="status-badge ${badgeClass}">${escapeHtml(b.status)}</span></td>
+        <td><span class="status-badge ${badgeClass}">${escapeHtml(statusText)}</span></td>
       </tr>
     `;
   }).join("");
@@ -275,13 +250,17 @@ function openBookingModal(rescheduleRef = null) {
       .getStudentBookings(StudentState.session.indexNumber)
       .find((b) => b.ref === rescheduleRef);
 
-    if (target) {
-      StudentState.selectedDate = target.date;
-      eyebrow.textContent = "Reschedule Appointment";
-      title.textContent = `Move Queue ${target.queueNumber}`;
-      hintText.textContent = `Current slot: ${formatDisplayDate(target.date)} at ${target.time}. Choose a new slot below.`;
-      hint.classList.add("show");
+    if (!target) {
+      StudentState.rescheduleRef = null;
+      showBanner("Could not find that appointment to reschedule.", "danger");
+      return;
     }
+
+    StudentState.selectedDate = target.date;
+    eyebrow.textContent = "Reschedule Appointment";
+    title.textContent = `Move Queue ${target.queueNumber}`;
+    hintText.textContent = `Current slot: ${formatDisplayDate(target.date)} at ${target.time}. Choose a new slot below.`;
+    hint.classList.add("show");
   } else {
     eyebrow.textContent = "New Appointment";
     title.textContent = "Book Bursar Time Slot";
@@ -313,7 +292,7 @@ function renderModalSlots() {
 
   container.innerHTML = slots.map((slot) => {
     const pct = slot.maxCapacity > 0
-      ? Math.round((slot.remaining / slot.maxCapacity) * 100)
+      ? Math.min(100, Math.max(0, Math.round((slot.remaining / slot.maxCapacity) * 100)))
       : 0;
 
     const alreadyMine = myConfirmed.some(
@@ -416,11 +395,11 @@ function handleConfirmCancel() {
 // Print pass cleanly in light mode, then restore dark mode if it was active
 function printTicketPass() {
   const html = document.documentElement;
-  const wasDark = html.getAttribute("data-theme") === "dark";
+  const prevTheme = html.getAttribute("data-theme");
 
-  if (wasDark) html.removeAttribute("data-theme");
+  if (prevTheme === "dark") html.setAttribute("data-theme", "light");
   window.print();
-  if (wasDark) html.setAttribute("data-theme", "dark");
+  if (prevTheme === "dark") html.setAttribute("data-theme", "dark");
 }
 
 // Format "2026-12-15" -> "Dec 15, 2026"
