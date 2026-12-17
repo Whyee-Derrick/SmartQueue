@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQueue | Book Appointment</title>
+
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">SQ</div>
+            <div>
+                <h2>SmartQueue</h2>
+                <small>Appointment Portal</small>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <span id="studentName">Loading student...</span>
+            <button id="themeToggle" class="theme-button">☾</button>
+            <button id="logoutButton" class="logout-button">Logout</button>
+        </div>
+    </header>
+
+    <main class="page-container">
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">STUDENT PORTAL</p>
+                <h1>Book New Appointment</h1>
+                <p>Select a date and an available time slot.</p>
+            </div>
+        </section>
+
+        <section class="booking-layout">
+
+            <div class="card calendar-card">
+                <h2>Select Appointment Date</h2>
+                <p>Choose your preferred appointment date.</p>
+
+                <label for="appointmentDate">Appointment date</label>
+                <input type="date" id="appointmentDate">
+
+                <div class="date-note">
+                    Available slots depend on the selected date.
+                </div>
+            </div>
+
+            <div class="card slots-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Available Time Slots</h2>
+                        <p>Select one available time.</p>
+                    </div>
+
+                    <span id="slotCount" class="slot-count">0 slots</span>
+                </div>
+
+                <div id="slotsContainer" class="slots-container">
+                    <p class="empty-message">Loading available slots...</p>
+                </div>
+
+                <button id="bookButton" class="primary-button" disabled>
+                    Confirm Appointment
+                </button>
+            </div>
+
+        </section>
+
+        <section class="dashboard-grid">
+
+            <div class="card">
+                <h2>Your Appointment</h2>
+
+                <div id="appointmentDetails">
+                    <p class="empty-message">No active appointment.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Current Queue</h2>
+
+                <div id="queueDetails">
+                    <p class="empty-message">No queue information available.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <div id="message" class="message" role="status"></div>
+
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/booking.js"></script>
+
+</body>
+</html>
