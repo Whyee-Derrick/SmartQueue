@@ -2,10 +2,8 @@
 (function () {
   "use strict";
 
-  const DEFAULT_DATE = "2026-12-15";
-
   const state = {
-    selectedDate: DEFAULT_DATE,
+    selectedDate: "",
     statusFilter: "All",
     searchQuery: "",
     activeMenuRef: null,
@@ -438,12 +436,12 @@
       adminNameEl.textContent = session.name || "Admin Officer";
     }
 
+    const today = db.getTodayDate();
+    state.selectedDate = today;
+
     const dateInput = document.getElementById("queue-date-input");
-    if (dateInput && dateInput.value) {
-      state.selectedDate = dateInput.value;
-    } else if (dateInput) {
-      dateInput.value = DEFAULT_DATE;
-      state.selectedDate = DEFAULT_DATE;
+    if (dateInput) {
+      dateInput.value = today;
     }
 
     bindEvents();
