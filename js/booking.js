@@ -2,8 +2,6 @@
 (function () {
   "use strict";
 
-  const DEFAULT_DEMO_DATE = "2026-12-15";
-
   let dateInput = null;
   let slotsContainer = null;
   let bookButton = null;
@@ -42,14 +40,6 @@
     }
 
     startBookingPage();
-  }
-
-  function getLocalDate() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
   }
 
   function escapeHtml(value) {
@@ -94,9 +84,7 @@
     }
 
     if (dateInput) {
-      const today = getLocalDate();
-      const hasTodaySlots = SmartQueueDB.getSlots(today).length > 0;
-      dateInput.value = hasTodaySlots ? today : DEFAULT_DEMO_DATE;
+      dateInput.value = SmartQueueDB.getTodayDate();
     }
 
     loadSlots(true);
@@ -171,6 +159,8 @@
   }
 
   function confirmBooking() {
+    if (!currentSession) return;
+
     if (!selectedTime) {
       showMessage("Please select a time slot.", true);
       return;
@@ -248,9 +238,13 @@
         );
         if (!confirmed) return;
 
-        SmartQueueDB.updateBookingStatus(booking.ref, "Cancelled");
-        showMessage("Your appointment has been cancelled.");
+        const updated = SmartQueueDB.updateBookingStatus(booking.ref, "Cancelled");
+        if (!updated) {
+          showMessage("Could not cancel appointment. Please refresh and try again.", true);
+          return;
+        }
 
+        showMessage("Your appointment has been cancelled.");
         displayAppointment();
         displayQueue();
         loadSlots(false);
