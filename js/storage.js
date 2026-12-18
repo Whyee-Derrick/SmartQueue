@@ -4,6 +4,7 @@
 
   const DB_KEY = "smartqueue_db_v1";
   const SESSION_KEY = "smartqueue_session";
+  const TEMPLATE_SEED_DATE = "2026-12-15";
   const VALID_STATUSES = new Set(["Confirmed", "Completed", "Cancelled"]);
 
   const FALLBACK_SEED = {
@@ -24,10 +25,33 @@
     ]
   };
 
+  function getTodayDate() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
   function cloneSeed() {
     return typeof structuredClone === "function"
       ? structuredClone(FALLBACK_SEED)
       : JSON.parse(JSON.stringify(FALLBACK_SEED));
+  }
+
+  function applyTodayToSeed(data) {
+    const today = getTodayDate();
+    return {
+      ...data,
+      slots: data.slots.map((slot) => ({
+        ...slot,
+        date: slot.date === TEMPLATE_SEED_DATE ? today : slot.date
+      })),
+      bookings: data.bookings.map((booking) => ({
+        ...booking,
+        date: booking.date === TEMPLATE_SEED_DATE ? today : booking.date
+      }))
+    };
   }
 
   function isValidDbShape(data) {
@@ -43,7 +67,12 @@
   }
 
   const SmartQueueDB = {
-    // 1. Load seed.json into localStorage on first run (or if stored JSON is corrupted)
+    // Helper: returns today's real local date as "YYYY-MM-DD"
+    getTodayDate() {
+      return getTodayDate();
+    },
+
+    // 1. Load seed.json into localStorage on first run (shifting template date to today)
     async init() {
       try {
         const existing = localStorage.getItem(DB_KEY);
@@ -60,20 +89,20 @@
         if (!res.ok) throw new Error(`Seed request failed: ${res.status}`);
         const data = await res.json();
         if (!isValidDbShape(data)) throw new Error("Invalid seed.json shape");
-        this._write(data);
+        this._write(applyTodayToSeed(data));
       } catch {
-        this._write(cloneSeed());
+        this._write(applyTodayToSeed(cloneSeed()));
       }
     },
 
     _read() {
       try {
         const raw = localStorage.getItem(DB_KEY);
-        if (!raw) return cloneSeed();
+        if (!raw) return applyTodayToSeed(cloneSeed());
         const parsed = JSON.parse(raw);
-        return isValidDbShape(parsed) ? parsed : cloneSeed();
+        return isValidDbShape(parsed) ? parsed : applyTodayToSeed(cloneSeed());
       } catch {
-        return cloneSeed();
+        return applyTodayToSeed(cloneSeed());
       }
     },
 
@@ -230,9 +259,10 @@
 
       const dayCount = db.bookings.filter((b) => b.date === date).length + 1;
       const totalCount = db.bookings.length + 1;
+      const year = String(date || "").slice(0, 4) || String(new Date().getFullYear());
 
       const booking = {
-        ref: `SQ-2026-${String(totalCount).padStart(3, "0")}`,
+        ref: `SQ-${year}-${String(totalCount).padStart(3, "0")}`,
         queueNumber: `Q${String(dayCount).padStart(3, "0")}`,
         indexNumber: student.indexNumber,
         studentName: student.fullName,
