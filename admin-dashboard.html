@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartQueue — Live Queue</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <style>
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-control);
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .portal-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      background: var(--bg-muted);
+      border-radius: 4px;
+      padding: 3px 8px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn,
+    .admin-pill,
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .icon-btn:hover,
+    .logout-btn:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    .admin-pill {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    .admin-pill svg {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .logout-btn {
+      cursor: pointer;
+    }
+
+    /* Main Page Container */
+    .page-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Date Picker Control */
+    .date-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .date-display-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .date-display-btn:hover {
+      background: var(--bg-muted);
+    }
+
+    .date-display-btn svg {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .date-native-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Navigation Tabs */
+    .page-tabs {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .tab-link {
+      position: relative;
+      display: inline-block;
+      padding: 10px 2px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .tab-link:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-link.active {
+      color: var(--text-primary);
+    }
+
+    .tab-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    /* Inline Status Feedback */
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-banner[hidden] {
+      display: none;
+    }
+
+    .status-banner.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-text);
+    }
+
+    .status-banner.error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-text);
+    }
+
+    /* 4-Card KPI Strip */
+    .kpi-grid {
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .kpi-icon {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.is-success {
+      color: var(--success-text);
+    }
+
+    .kpi-icon.is-warning {
+      color: var(--warning-text);
+    }
+
+    .kpi-value {
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.15;
+      margin-top: 12px;
+      color: var(--text-primary);
+    }
+
+    .kpi-value.is-success {
+      color: var(--success-text);
+    }
+
+    .kpi-value.is-warning {
+      color: var(--warning-text);
+    }
+
+    .capacity-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .capacity-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Now Serving Control Panel */
+    .now-serving-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .now-serving-info {
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .now-serving-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .now-serving-num {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .now-serving-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .now-serving-details {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .now-serving-index {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .now-serving-empty {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .time-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .now-serving-cta {
+      height: 40px;
+      padding: 0 20px;
+      border: none;
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .now-serving-cta:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .now-serving-cta:disabled {
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: not-allowed;
+    }
+
+    /* Queue Roster Card & Controls */
+    .roster-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .roster-toolbar {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 400px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    #queue-search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px 0 38px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    #queue-search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    #queue-search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    .filter-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+    }
+
+    .filter-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    /* Roster Table */
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .roster-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-muted);
+      white-space: nowrap;
+    }
+
+    .roster-table td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-primary);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .roster-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .roster-table tbody tr:hover td {
+      background: var(--bg-muted);
+    }
+
+    .roster-table th.col-actions,
+    .roster-table td.col-actions {
+      text-align: right;
+    }
+
+    .queue-code {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .index-code {
+      color: var(--text-secondary);
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .status-confirmed {
+      background: var(--bg-muted);
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg-card));
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+
+    .status-completed {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status-cancelled {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    /* Row Actions */
+    .actions-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .action-complete-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--success-text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-complete-btn:hover:not(:disabled) {
+      background: var(--success-bg);
+      border-color: var(--success-text);
+    }
+
+    .action-complete-btn:disabled {
+      color: var(--text-muted);
+      background: var(--bg-muted);
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .row-menu-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .row-menu-btn:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    .empty-roster-cell {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* Floating Row Action Dropdown */
+    .row-action-menu {
+      position: fixed;
+      z-index: 50;
+      min-width: 172px;
+      padding: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .row-action-menu[hidden] {
+      display: none;
+    }
+
+    .row-menu-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .row-menu-item:hover:not(:disabled) {
+      background: var(--bg-muted);
+    }
+
+    .row-menu-item.danger {
+      color: var(--danger-text);
+    }
+
+    .row-menu-item.danger:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    .row-menu-item:disabled {
+      color: var(--text-muted);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Tablet & Mobile Refinements */
+    @media (max-width: 768px) {
+      .now-serving-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+      }
+
+      .now-serving-cta {
+        width: 100%;
+      }
+
+      .roster-toolbar {
+        padding: 16px;
+      }
+
+      .search-box {
+        max-width: none;
+        width: 100%;
+      }
+
+      .filter-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .filter-btn {
+        text-align: center;
+        padding: 0 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar-inner,
+      .page-container {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .page-title {
+        font-size: 20px;
+      }
+
+      .date-picker-wrap,
+      .date-display-btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .kpi-card {
+        padding: 14px 16px;
+      }
+
+      .kpi-value {
+        font-size: 24px;
+      }
+
+      .filter-group {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .roster-table th,
+      .roster-table td {
+        padding: 12px 14px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span class="brand-name">SmartQueue</span>
+        <span class="portal-badge">ADMIN PORTAL</span>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle color theme" title="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div class="admin-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span id="admin-name">Admin Officer</span>
+        </div>
+
+        <button type="button" id="logout-btn" class="logout-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Log Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="page-container">
+    <!-- Title & Date Selector -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dues Queue &amp; Schedule Management</h1>
+        <p class="page-subtitle">Configure daily bursar appointment windows and process active student dues payments.</p>
+      </div>
+
+      <div class="date-picker-wrap">
+        <div class="date-display-btn" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="selected-date-display" class="mono">Dec 15, 2026</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+        <input type="date" id="queue-date-input" class="date-native-input" aria-label="Select queue date" value="2026-12-15" />
+      </div>
+    </div>
+
+    <!-- Section Tabs -->
+    <nav class="page-tabs" aria-label="Admin sections">
+      <a href="admin-dashboard.html" class="tab-link active" aria-current="page">Live Queue</a>
+      <a href="admin-slots.html" class="tab-link">Schedule &amp; Time Slots</a>
+    </nav>
+
+    <!-- Inline Feedback Banner -->
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- 4-Card KPI Summary Strip -->
+    <section class="kpi-grid" aria-label="Daily queue metrics">
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Booked Today</span>
+          <svg class="kpi-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div id="kpi-booked" class="kpi-value mono">0</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Completed</span>
+          <svg class="kpi-icon is-success" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <div id="kpi-completed" class="kpi-value is-success mono">0</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Waiting</span>
+          <svg class="kpi-icon is-warning" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div id="kpi-waiting" class="kpi-value is-warning mono">0</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Capacity Filled</span>
+          <svg class="kpi-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </div>
+        <div id="kpi-capacity" class="kpi-value mono">0%</div>
+        <div class="capacity-track" aria-hidden="true">
+          <div id="kpi-capacity-bar" class="capacity-fill"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Now Serving Control Panel -->
+    <section class="now-serving-card" aria-labelledby="now-serving-label">
+      <div class="now-serving-info">
+        <p id="now-serving-label" class="eyebrow">NOW SERVING</p>
+        <div class="now-serving-row">
+          <span id="now-serving-queue" class="now-serving-num mono">—</span>
+          <span class="now-serving-divider" aria-hidden="true"></span>
+          <div id="now-serving-student" class="now-serving-details">
+            <span class="now-serving-empty">No students waiting in queue</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="complete-next-btn" class="now-serving-cta" disabled>
+        No Students Waiting
+      </button>
+    </section>
+
+    <!-- Queue Roster Table Card -->
+    <section class="roster-card" aria-label="Queue Roster">
+      <div class="roster-toolbar">
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="queue-search-input"
+            placeholder="Search by 10-digit Index No. or Queue No..."
+            aria-label="Search queue by 10-digit Index Number or Queue Number"
+          />
+        </div>
+
+        <div class="filter-group" role="group" aria-label="Filter queue by status">
+          <button type="button" class="filter-btn active" data-status="All">All</button>
+          <button type="button" class="filter-btn" data-status="Confirmed">Confirmed</button>
+          <button type="button" class="filter-btn" data-status="Completed">Completed</button>
+          <button type="button" class="filter-btn" data-status="Cancelled">Cancelled</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="roster-table">
+          <thead>
+            <tr>
+              <th scope="col">Queue No.</th>
+              <th scope="col">Time Slot</th>
+              <th scope="col">Student Name</th>
+              <th scope="col">10-Digit Index No.</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="col-actions">Quick Actions</th>
+            </tr>
+          </thead>
+          <tbody id="queue-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Row Action Menu (outside .table-wrap to prevent overflow clipping) -->
+  <div id="row-action-menu" class="row-action-menu" role="menu" hidden>
+    <button type="button" class="row-menu-item" role="menuitem" data-action="Confirmed">Mark Confirmed</button>
+    <button type="button" class="row-menu-item" role="menuitem" data-action="Completed">Mark Completed</button>
+    <button type="button" class="row-menu-item danger" role="menuitem" data-action="Cancelled">Cancel Booking</button>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/admin-dashboard.js"></script>
+</body>
+</html>
