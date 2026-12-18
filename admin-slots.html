@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmartQueue — Live Queue</title>
+  <title>SmartQueue — Schedule &amp; Time Slots</title>
   <link rel="stylesheet" href="css/theme.css" />
   <style>
     /* Top Navigation Bar */
@@ -61,7 +61,6 @@
       border-radius: 4px;
       padding: 3px 8px;
       line-height: 1.2;
-      flex-shrink: 0;
     }
 
     .nav-actions {
@@ -110,7 +109,6 @@
 
     .admin-pill svg {
       color: var(--text-secondary);
-      flex-shrink: 0;
     }
 
     .logout-btn {
@@ -223,7 +221,7 @@
       background: var(--accent);
     }
 
-    /* Inline Status Feedback */
+    /* Status Feedback Banner */
     .status-banner {
       padding: 10px 14px;
       border-radius: var(--radius-control);
@@ -253,239 +251,56 @@
       border-color: var(--danger-text);
     }
 
-    /* 4-Card KPI Strip */
-    .kpi-grid {
-      margin-bottom: 20px;
+    /* Two-Column Workspace Grid */
+    .slots-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+      align-items: start;
     }
 
-    .kpi-card {
+    .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-card);
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      padding: 24px;
     }
 
-    .kpi-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .kpi-label {
-      font-size: 13px;
-      font-weight: 400;
-      color: var(--text-secondary);
-    }
-
-    .kpi-icon {
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .kpi-icon.is-success {
-      color: var(--success-text);
-    }
-
-    .kpi-icon.is-warning {
-      color: var(--warning-text);
-    }
-
-    .kpi-value {
-      font-size: 30px;
+    .card-title {
+      font-size: 18px;
       font-weight: 600;
-      line-height: 1.15;
-      margin-top: 12px;
       color: var(--text-primary);
-    }
-
-    .kpi-value.is-success {
-      color: var(--success-text);
-    }
-
-    .kpi-value.is-warning {
-      color: var(--warning-text);
-    }
-
-    .capacity-track {
-      width: 100%;
-      height: 4px;
-      background: var(--bg-muted);
-      border-radius: 999px;
-      margin-top: 12px;
-      overflow: hidden;
-    }
-
-    .capacity-fill {
-      width: 0%;
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.2s ease;
-    }
-
-    /* Now Serving Control Panel */
-    .now-serving-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-card);
-      padding: 18px 24px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-
-    .now-serving-info {
-      min-width: 0;
-      flex: 1 1 320px;
-    }
-
-    .now-serving-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
       margin-top: 4px;
     }
 
-    .now-serving-num {
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--accent);
-      line-height: 1.2;
-    }
-
-    .now-serving-divider {
-      width: 1px;
-      height: 22px;
-      background: var(--border);
-      flex-shrink: 0;
-    }
-
-    .now-serving-details {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .now-serving-index {
+    .card-desc {
       font-size: 13px;
-      font-weight: 400;
       color: var(--text-secondary);
+      margin-top: 4px;
     }
 
-    .now-serving-empty {
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--text-secondary);
-    }
-
-    .time-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--bg-muted);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.3;
-    }
-
-    .now-serving-cta {
-      height: 40px;
-      padding: 0 20px;
+    .card-divider {
       border: none;
-      border-radius: var(--radius-control);
-      background: var(--accent);
-      color: var(--accent-text);
-      font-family: var(--font-sans);
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    /* Left Panel Controls */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: block;
       font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .now-serving-cta:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .now-serving-cta:disabled {
-      background: var(--bg-muted);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      cursor: not-allowed;
-    }
-
-    /* Queue Roster Card & Controls */
-    .roster-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-card);
-      overflow: hidden;
-    }
-
-    .roster-toolbar {
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1 1 280px;
-      max-width: 400px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    #queue-search-input {
-      width: 100%;
-      height: 38px;
-      padding: 0 12px 0 38px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-control);
       color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 13px;
+      margin-bottom: 8px;
     }
 
-    #queue-search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    #queue-search-input:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: -1px;
-    }
-
-    .filter-group {
-      display: inline-flex;
-      align-items: center;
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
       padding: 4px;
       background: var(--bg-muted);
@@ -493,248 +308,252 @@
       border-radius: var(--radius-control);
     }
 
-    .filter-btn {
-      height: 30px;
-      padding: 0 12px;
-      border: 1px solid transparent;
-      border-radius: 4px;
+    .segment-btn {
+      border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
-    }
-
-    .filter-btn:hover {
-      color: var(--text-primary);
-    }
-
-    .filter-btn.active {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      border-color: var(--border);
-    }
-
-    /* Roster Table */
-    .roster-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .roster-table th {
-      text-align: left;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      padding: 13px 20px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-muted);
-      white-space: nowrap;
-    }
-
-    .roster-table td {
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--text-primary);
-      vertical-align: middle;
-      white-space: nowrap;
-    }
-
-    .roster-table tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    .roster-table tbody tr:hover td {
-      background: var(--bg-muted);
-    }
-
-    .roster-table th.col-actions,
-    .roster-table td.col-actions {
-      text-align: right;
-    }
-
-    .queue-code {
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .index-code {
-      color: var(--text-secondary);
-    }
-
-    /* Status Badges */
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
+      padding: 8px 6px;
       border-radius: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.2;
+      cursor: pointer;
     }
 
-    .status-confirmed {
-      background: var(--bg-muted);
-      background: color-mix(in srgb, var(--accent) 12%, var(--bg-card));
-      color: var(--accent);
-      border: 1px solid var(--border);
-      border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    .segment-btn:hover {
+      color: var(--text-primary);
     }
 
-    .status-completed {
-      background: var(--success-bg);
-      color: var(--success-text);
+    .segment-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
     }
 
-    .status-cancelled {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-    }
-
-    /* Row Actions */
-    .actions-cell {
-      display: inline-flex;
+    .capacity-input-row {
+      display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
+      gap: 10px;
     }
 
-    .action-complete-btn {
-      height: 30px;
+    .text-input {
+      width: 100%;
+      height: 36px;
       padding: 0 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .text-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    .capacity-field {
+      width: 82px;
+      flex-shrink: 0;
+    }
+
+    .capacity-suffix {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Right Panel: Active Time Slots */
+    .slots-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .secondary-btn {
+      height: 36px;
+      padding: 0 14px;
       border-radius: var(--radius-control);
       border: 1px solid var(--border);
       background: var(--bg-card);
-      color: var(--success-text);
+      color: var(--text-primary);
       font-family: var(--font-sans);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .action-complete-btn:hover:not(:disabled) {
-      background: var(--success-bg);
-      border-color: var(--success-text);
-    }
-
-    .action-complete-btn:disabled {
-      color: var(--text-muted);
+    .secondary-btn:hover {
       background: var(--bg-muted);
-      cursor: not-allowed;
-      opacity: 0.65;
     }
 
-    .row-menu-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--border);
-      background: var(--bg-card);
+    .slots-table-header {
+      display: grid;
+      grid-template-columns: 1.4fr 0.75fr 0.75fr 1.25fr 60px;
+      gap: 12px;
+      padding: 0 14px 10px;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-secondary);
+    }
+
+    .col-remove {
+      text-align: center;
+    }
+
+    .slots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slot-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.75fr 0.75fr 1.25fr 60px;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+    }
+
+    .slot-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .slot-time-input {
+      max-width: 150px;
+    }
+
+    .slot-cap-input {
+      max-width: 72px;
+    }
+
+    .slot-booked {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .mobile-label {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Availability Switch */
+    .availability-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .switch-btn {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border: none;
+      border-radius: 999px;
+      background: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--accent);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-text);
+      transition: transform 0.15s ease;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    .availability-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .availability-text.is-open {
+      color: var(--success-text);
+    }
+
+    /* Remove Button */
+    .remove-cell {
+      justify-content: center;
+    }
+
+    .remove-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: var(--radius-control);
+      background: transparent;
+      color: var(--text-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
 
-    .row-menu-btn:hover {
-      background: var(--bg-muted);
-      color: var(--text-primary);
+    .remove-btn:hover {
+      background: var(--danger-bg);
+      color: var(--danger-text);
     }
 
-    .empty-roster-cell {
-      padding: 36px 20px;
+    /* Empty State */
+    .empty-slots {
+      padding: 32px 20px;
       text-align: center;
+      border: 1px dashed var(--border-dashed);
+      border-radius: var(--radius-control);
       color: var(--text-secondary);
       font-size: 14px;
     }
 
-    /* Floating Row Action Dropdown */
-    .row-action-menu {
-      position: fixed;
-      z-index: 50;
-      min-width: 172px;
-      padding: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-control);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .row-action-menu[hidden] {
-      display: none;
-    }
-
-    .row-menu-item {
-      width: 100%;
-      text-align: left;
-      padding: 8px 10px;
-      border: none;
-      border-radius: 4px;
-      background: transparent;
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 400;
-      cursor: pointer;
-    }
-
-    .row-menu-item:hover:not(:disabled) {
-      background: var(--bg-muted);
-    }
-
-    .row-menu-item.danger {
-      color: var(--danger-text);
-    }
-
-    .row-menu-item.danger:hover:not(:disabled) {
-      background: var(--danger-bg);
-    }
-
-    .row-menu-item:disabled {
-      color: var(--text-muted);
-      cursor: not-allowed;
-      opacity: 0.6;
-    }
-
-    /* Tablet & Mobile Refinements */
-    @media (max-width: 768px) {
-      .now-serving-card {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 16px;
-      }
-
-      .now-serving-cta {
-        width: 100%;
-      }
-
-      .roster-toolbar {
-        padding: 16px;
-      }
-
-      .search-box {
-        max-width: none;
-        width: 100%;
-      }
-
-      .filter-group {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-      }
-
-      .filter-btn {
-        text-align: center;
-        padding: 0 8px;
+    /* Tablet Breakpoint */
+    @media (max-width: 960px) {
+      .slots-layout {
+        grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 480px) {
+    /* Mobile Breakpoint */
+    @media (max-width: 680px) {
       .topbar-inner,
       .page-container {
         padding-left: 16px;
@@ -751,25 +570,38 @@
         justify-content: space-between;
       }
 
-      .kpi-card {
-        padding: 14px 16px;
+      .slots-table-header {
+        display: none;
       }
 
-      .kpi-value {
-        font-size: 24px;
+      .slot-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding: 14px;
       }
 
-      #queue-search-input {
-        font-size: 16px;
+      .slot-cell {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
       }
 
-      .filter-group {
-        grid-template-columns: repeat(2, 1fr);
+      .mobile-label {
+        display: block;
       }
 
-      .roster-table th,
-      .roster-table td {
-        padding: 12px 14px;
+      .slot-time-input,
+      .slot-cap-input {
+        max-width: none;
+        width: 100%;
+      }
+
+      .remove-cell {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: flex-end;
+        border-top: 1px solid var(--border);
+        padding-top: 8px;
       }
     }
   </style>
@@ -840,57 +672,74 @@
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </div>
-        <input type="date" id="queue-date-input" class="date-native-input" aria-label="Select queue date" />
+        <input type="date" id="schedule-date-input" class="date-native-input" aria-label="Select schedule date" />
       </div>
     </div>
 
     <!-- Section Tabs -->
     <nav class="page-tabs" aria-label="Admin sections">
-      <a href="admin-dashboard.html" class="tab-link active" aria-current="page">Live Queue</a>
-      <a href="admin-slots.html" class="tab-link">Schedule &amp; Time Slots</a>
+      <a href="admin-dashboard.html" class="tab-link">Live Queue</a>
+      <a href="admin-slots.html" class="tab-link active" aria-current="page">Schedule &amp; Time Slots</a>
     </nav>
 
-    <!-- Inline Feedback Banner -->
+    <!-- Inline Feedback Message -->
     <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
 
-    <!-- 4-Card KPI Summary Strip -->
-    <section class="kpi-grid" aria-label="Daily queue metrics">
-      <article class="kpi-card">
-        <div class="kpi-header">
-          <span class="kpi-label">Booked Today</span>
-          <svg class="kpi-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-        </div>
-        <div id="kpi-booked" class="kpi-value mono">0</div>
-      </article>
+    <!-- Two-Column Layout -->
+    <div class="slots-layout">
+      <!-- Left Card: Slot Rules -->
+      <section class="card" aria-labelledby="slot-rules-heading">
+        <p class="eyebrow">CONFIGURATION</p>
+        <h2 id="slot-rules-heading" class="card-title">Slot Rules</h2>
+        <p class="card-desc">Defaults for <span id="rules-date-display" class="mono">Today</span>.</p>
 
-      <article class="kpi-card">
-        <div class="kpi-header">
-          <span class="kpi-label">Completed</span>
-          <svg class="kpi-icon is-success" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
-        </div>
-        <div id="kpi-completed" class="kpi-value is-success mono">0</div>
-      </article>
+        <hr class="card-divider" />
 
-      <article class="kpi-card">
-        <div class="kpi-header">
-          <span class="kpi-label">Waiting</span>
-          <svg class="kpi-icon is-warning" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
+        <div class="form-group">
+          <label class="field-label">Slot Duration</label>
+          <div class="segmented-control" role="group" aria-label="Slot duration">
+            <button type="button" class="segment-btn mono active" data-duration="15">15 min</button>
+            <button type="button" class="segment-btn mono" data-duration="20">20 min</button>
+            <button type="button" class="segment-btn mono" data-duration="30">30 min</button>
+          </div>
         </div>
-        <div id="kpi-waiting" class="kpi-value is-warning mono">0</div>
-      </article>
 
-      <article class="kpi-card">
-        <div class="kpi-header">
-          <span class="kpi-label">Capacity Filled</span>
-          <svg class="kpi-icon" width="
+        <div class="form-group">
+          <label for="default-capacity-input" class="field-label">Default Capacity</label>
+          <div class="capacity-input-row">
+            <input type="number" id="default-capacity-input" class="text-input mono capacity-field" min="1" max="100" value="5" />
+            <span class="capacity-suffix">students per slot</span>
+          </div>
+        </div>
+
+        <button type="button" id="save-schedule-btn" class="primary-btn">Save Schedule</button>
+      </section>
+
+      <!-- Right Card: Active Time Slots -->
+      <section class="card" aria-labelledby="active-slots-heading">
+        <div class="slots-card-header">
+          <div>
+            <p class="eyebrow">BURSAR WINDOWS</p>
+            <h2 id="active-slots-heading" class="card-title">Active Time Slots</h2>
+          </div>
+          <button type="button" id="add-slot-btn" class="secondary-btn">+ Add Time Slot</button>
+        </div>
+
+        <div class="slots-table-header" aria-hidden="true">
+          <span>Time</span>
+          <span>Max Cap.</span>
+          <span>Booked</span>
+          <span>Availability</span>
+          <span class="col-remove">Remove</span>
+        </div>
+
+        <div id="slots-list" class="slots-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/admin-slots.js"></script>
+</body>
+</html>
