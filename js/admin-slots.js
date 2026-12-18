@@ -3,7 +3,7 @@
   "use strict";
 
   // State variables for the Admin Slots page
-  let currentDate = "2026-12-15";
+  let currentDate = "";
   let selectedDuration = 15;
   let currentSlots = [];
   let bannerTimer = null;
@@ -30,6 +30,7 @@
       adminNameEl.textContent = session.name;
     }
 
+    currentDate = SmartQueueDB.getTodayDate();
     setupEventListeners();
     loadDateSchedule(currentDate);
   });
@@ -88,7 +89,7 @@
     renderSlots();
   }
 
-  // Format YYYY-MM-DD into "Dec 15, 2026" without timezone shift
+  // Format YYYY-MM-DD into "Dec 18, 2026" without timezone shift
   function formatDisplayDate(isoDate) {
     const parts = String(isoDate).split("-");
     if (parts.length !== 3) return isoDate;
